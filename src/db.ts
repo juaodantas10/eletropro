@@ -1,9 +1,10 @@
 import { openDB } from 'idb';
 export type Client={id:string;name:string;phone:string;email:string;createdAt:string;document?:string;address?:string;technicalNotes?:string};
-export type Entry={id:string;type:'income'|'expense';description:string;category:string;amount:number;date:string;paid:boolean;clientId?:string;workOrderId?:string};
-export type Quote={id:string;number:number;code?:string;description:string;client:string;amount:number;status:string;date:string;clientId?:string;serviceType?:string;items?:{id:string;name:string;quantity:number;unit:string;price:number;cost?:number}[];discount?:number;discountMode?:'fixed'|'percent';discountPercent?:number;subtotal?:number;travel?:number;validity?:string;paymentMethod?:string};
+export type QuoteItem={id:string;name:string;quantity:number;unit:string;price:number;cost?:number};
+export type Entry={id:string;type:'income'|'expense';description:string;category:string;amount:number;date:string;paid:boolean;clientId?:string;workOrderId?:string;quoteId?:string};
+export type Quote={id:string;number:number;code?:string;description:string;client:string;amount:number;status:string;date:string;clientId?:string;serviceType?:string;items?:QuoteItem[];discount?:number;discountMode?:'fixed'|'percent';discountPercent?:number;subtotal?:number;travel?:number;validity?:string;paymentMethod?:string;paymentNotes?:string;serviceDate?:string;observations?:string};
 export type Material={id:string;name:string;category:string;unit:string;quantity:number;cost:number;price:number};
-export type WorkOrder={id:string;number:number;client:string;description:string;status:string;date:string;amount:number;quoteId?:string;clientId?:string;scheduledDate?:string;fieldNotes?:string;checklist?:Record<string,boolean>;paymentMethod?:string};
+export type WorkOrder={id:string;number:number;code?:string;client:string;description:string;status:string;date:string;amount:number;quoteId?:string;clientId?:string;scheduledDate?:string;fieldNotes?:string;checklist?:Record<string,boolean>;paymentMethod?:string;paymentNotes?:string;observations?:string;items?:QuoteItem[];travel?:number;subtotal?:number;discount?:number;discountPercent?:number;incomeEntryId?:string;costEntryId?:string};
 const stores=['clients','entries','quotes','settings','materials','workOrders','kits'];
 const dbPromise=openDB('eletropro',3,{upgrade(db){for(const s of stores)if(!db.objectStoreNames.contains(s))db.createObjectStore(s,{keyPath:s==='settings'?'key':'id'});}});
 export async function all<T>(store:string):Promise<T[]>{if(!stores.includes(store))throw Error('Coleção inválida');return(await dbPromise).getAll(store) as Promise<T[]>}

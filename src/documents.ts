@@ -18,6 +18,9 @@ export type ProfessionalPdfDocument = {
   total: number;
   validity?: string;
   paymentMethod?: string;
+  paymentNotes?: string;
+  serviceDate?: string;
+  observations?: string;
 };
 const money = (value: number) => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const safeFilePart = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9 -]/g, '').trim().replace(/\s+/g, ' ') || 'Cliente';
@@ -72,10 +75,17 @@ export async function gerarPDFProfissional(documento: ProfessionalPdfDocument): 
   pdf.text(pdf.splitTextToSize(contact || ' ', pageWidth - margin * 2), margin, 61);
   pdf.text(pdf.splitTextToSize(documento.client.address || ' ', pageWidth - margin * 2), margin, 67);
 
+  if (documento.observations?.trim()) {
+    pdf.setFont('helvetica', 'bold');
+    pdf.setFontSize(7.5);
+    pdf.text('OBSERVAÇÕES', margin, 72);
+    pdf.setFont('helvetica', 'normal');
+    pdf.text(pdf.splitTextToSize(documento.observations, pageWidth - margin * 2), margin, 76);
+  }
   const count = documento.items.length;
   const tableFont = Math.max(3, Math.min(8, 8 - Math.max(0, count - 12) * 0.12));
   autoTable(pdf, {
-    startY: 73,
+    startY: documento.observations?.trim() ? 83 : 73,
     margin: { left: margin, right: margin, bottom: 92 },
     head: [['Descrição', 'Qtd/Unid.', 'Unitário', 'Subtotal']],
     body: documento.items.length ? documento.items.map(item => [`${item.name}`, `${item.quantity} ${item.unit}`, money(item.price), money(item.price * item.quantity)]) : [['Serviços e materiais conforme descrição', '1 serviço', money(documento.subtotal), money(documento.subtotal)]],
@@ -114,7 +124,7 @@ export async function gerarPDFProfissional(documento: ProfessionalPdfDocument): 
   pdf.setTextColor(51, 65, 85);
   pdf.setFont('helvetica', 'normal');
   pdf.setFontSize(8);
-  const terms = [documento.validity && `Validade: ${documento.validity}`, `Pagamento: ${documento.paymentMethod || 'A combinar'}`].filter(Boolean).join('   ·   ');
+  const terms = [documento.serviceDate && `Serviço previsto: ${new Date(`${documento.serviceDate}T12:00:00`).toLocaleDateString('pt-BR')}`, documento.validity && `Validade: ${documento.validity}`, `Pagamento: ${documento.paymentMethod || 'A combinar'}${documento.paymentNotes ? ` (${documento.paymentNotes})` : ''}`].filter(Boolean).join('   ·   ');
   pdf.text(terms || 'Pagamento: A combinar', margin, footerY + 7);
   pdf.setFontSize(7.5);
   pdf.text(pdf.splitTextToSize(`Garantia: ${documento.professional.warranty || 'Conforme garantia legal aplicável.'}`, pageWidth - margin * 2), margin, footerY + 13);
