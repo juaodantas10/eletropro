@@ -1,0 +1,2 @@
+import { jsPDF } from 'jspdf';
+export function createLocalPdf(title:string,lines:string[],filename:string){const pdf=new jsPDF();pdf.setFont('helvetica','bold');pdf.setFontSize(18);pdf.text('EletroPro',20,20);pdf.setFont('helvetica','normal');pdf.setFontSize(14);pdf.text(title,20,32);pdf.setFontSize(10);let y=46;for(const line of lines){const wrapped=pdf.splitTextToSize(line,170);if(y+wrapped.length*6>275){pdf.addPage();y=20}pdf.text(wrapped,20,y);y+=wrapped.length*6+3}pdf.save(filename)}
